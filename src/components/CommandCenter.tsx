@@ -260,6 +260,9 @@ function VolunteerRoster({ roster }: { roster: CommandCenterState["volunteerRost
             />
             <span className="flex-1 text-sm text-warm-900">{v.name}</span>
             <span className="text-xs text-warm-500 bg-warm-100 rounded-full px-2 py-0.5">{v.role}</span>
+            {v.status && v.status !== "confirmed" && (
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-700">{v.status}</span>
+            )}
           </label>
         ))}
       </div>

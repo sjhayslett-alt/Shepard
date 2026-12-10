@@ -14,6 +14,7 @@ import {
 } from "~/events";
 import { AiToolsPanel } from "~/components/AiTools";
 import { CommandCenterPanel } from "~/components/CommandCenter";
+import { EventVolunteers } from "~/components/EventVolunteers";
 import { SpecializedPlannersPanel } from "~/components/SpecializedPlanners";
 
 export const Route = createFileRoute("/dashboard/events/$eventId/")({
@@ -118,6 +119,8 @@ function EventDetailPage() {
 
         {/* AI Tools section */}
         <AiToolsPanel eventId={event.id} />
+
+        <EventVolunteers eventId={event.id} />
 
         <CommandCenterPanel eventId={event.id} />
 

@@ -57,6 +57,7 @@ export interface VolunteerCheckItem {
   id: string;
   name: string;
   role: string;
+  status?: "requested" | "confirmed" | "declined";
   checkedIn: boolean;
 }
 
@@ -242,26 +243,28 @@ export const getCommandCenter = createServerFn({ method: "POST" })
 
     // Fetch the event
     const rows = await sql`
-      SELECT id, title, event_date, event_type, location, church_id
+      SELECT id, title, start_date, event_type, location, church_id
       FROM events
-      WHERE id = ${data.eventId} AND church_id = ${user.church_id}
+      WHERE id = ${data.eventId} AND church_id = ${user.churchId}
     `;
     if (rows.length === 0) throw new Error("Event not found");
     const event = rows[0] as Event;
 
     // Fetch volunteers assigned to this event
     const volunteerRows = await sql`
-      SELECT v.id, v.name, ev.role
-      FROM volunteer_roles vr
-      JOIN event_volunteers ev ON ev.role_id = vr.id
+      SELECT v.id, v.name, vr.name AS role, ev.status
+      FROM event_volunteers ev
+      JOIN volunteer_roles vr ON vr.id = ev.role_id
       JOIN volunteers v ON v.id = ev.volunteer_id
       WHERE ev.event_id = ${data.eventId}
+      ORDER BY vr.name ASC, v.name ASC
     `;
 
     const volunteerRoster: VolunteerCheckItem[] = volunteerRows.map((r: any) => ({
       id: r.id,
       name: r.name,
       role: r.role,
+      status: r.status,
       checkedIn: false,
     }));
 
@@ -295,7 +298,7 @@ export const getCommandCenter = createServerFn({ method: "POST" })
 
     const state: CommandCenterState = {
       eventName: event.title,
-      eventDate: event.event_date,
+      eventDate: event.start_date,
       eventType: event.event_type,
       sections: buildDefaultSections(event),
       runSheet: buildRunSheet(event),
